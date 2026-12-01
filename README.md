@@ -18,28 +18,51 @@ Uses the publicly available [Real Time Trains API](https://www.realtimetrains.co
 
 ## Installation
 
-To run this code, you will need Python 3.6+
+The project has been tested on Raspberry Pi OS 13 (Trixie), Python 3.13 and a 32-bit Raspberry Pi OS installation.
 
-To install the latest version of Python (3.7 at time of writing) on Raspbian, go [here](https://gist.github.com/SeppPenner/6a5a30ebc8f79936fa136c524417761d).
-
-You will likely need to set up an alias so that when you type Python you get the latest installed version, a handy guide on how to do this on Raspbin is [here](https://linuxconfig.org/how-to-change-from-default-to-alternative-python-version-on-debian-linux).  If you used the above guide to install the latest Python your path to the executable will be /usr/local/bin/python3.x
-
->### Raspbian Lite
->If you're using Raspbian Lite, you'll also need to install:
->- `libopenjp2-7`
->with:
->```bash
->$ sudo apt-get install libopenjp2-7
->```
-
-Clone this repo
-
-Install dependencies
+Clone the repository and enter its directory:
 
 ```bash
-$ pip3 install -r requirements.txt
+git clone https://github.com/TheMcBain92/UK-Train-Departure-Display.git
+cd UK-Train-Departure-Display
 ```
->If you installed Python using the above guide you will need to use pip3 instead of pip to install the requirements, if not or if your pip is aliased to python 3.6+ you can just use pip
+
+Install the system packages needed for Python virtual environments and Raspberry Pi GPIO/SPI access:
+
+```bash
+sudo apt update
+sudo apt install -y python3-venv python3-pip python3-rpi-lgpio
+```
+
+Enable SPI using `sudo raspi-config` (Interface Options -> SPI), then reboot if prompted. The user running the display must have permission to access SPI; on Raspberry Pi OS this normally means being a member of the `spi` group.
+
+Create and activate a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install the Python dependencies:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install rpi-lgpio
+```
+
+The `rpi-lgpio` package provides the `RPi.GPIO`-compatible interface used by Luma on current Raspberry Pi OS releases. Installing it in the virtual environment makes it available even when the environment does not expose system site-packages.
+
+If you prefer to use the operating-system `python3-rpi-lgpio` package instead, create the virtual environment with `--system-site-packages` and omit the final `pip install rpi-lgpio` command.
+
+Copy the sample configuration and edit it with your station code and your own RTT API token:
+
+```bash
+cp config.sample.json config.json
+nano config.json
+```
+
+Keep `config.json` private. It contains your API token and is excluded from version control by `.gitignore`.
 
 ## Configuration 
 
@@ -115,7 +138,13 @@ Change the `--display` flag to alter the output mechanism (a list of options can
 Pass `--interface spi` if you are using SPI to communicate with your screen. Otherwise, the default of `i2c` should suffice.
 
 ```bash
-$ python ./src/main.py --display ssd1322 --width 256 --height 64 --interface spi
+./run.sh
+```
+
+Alternatively, with the virtual environment activated:
+
+```bash
+python ./src/main.py --display ssd1322 --width 256 --height 64 --interface spi --mode 1 --rotate 2
 ```
 
 ## Example Output
