@@ -29,6 +29,12 @@ def makeFont(name, size):
     return ImageFont.truetype(font_path, size)
 
 
+def text_size(draw, text, font):
+    """Return text width and height using the Pillow 8+ API."""
+    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+    return right - left, bottom - top
+
+
 def renderDestination(departure, font):
     departureTime = departure["aimed_departure_time"]
     destinationName = departure["destination_name"]
@@ -53,7 +59,7 @@ def renderServiceStatus(departure):
             if departure["aimed_departure_time"] == departure["expected_departure_time"]:
                 train = "On time"
 
-        w, h = draw.textsize(train, font)
+        w, h = text_size(draw, train, font)
         draw.text((width-w,0), text=train, font=font, fill="yellow")
     return drawText
 
@@ -94,8 +100,8 @@ def renderTime(draw, width, height):
     rawTime = datetime.now().time()
     hour, minute, second = str(rawTime).split('.')[0].split(':')
 
-    w1, h1 = draw.textsize("{}:{}".format(hour, minute), fontBoldLarge)
-    w2, h2 = draw.textsize(":00", fontBoldTall)
+    w1, h1 = text_size(draw, "{}:{}".format(hour, minute), fontBoldLarge)
+    w2, h2 = text_size(draw, ":00", fontBoldTall)
 
     draw.text(((width - w1 - w2) / 2, 0), text="{}:{}".format(hour, minute),
               font=fontBoldLarge, fill="yellow")
@@ -161,10 +167,10 @@ def drawBlankSignage(device, width, height, departureStation):
     global stationRenderCount, pauseCount
 
     with canvas(device) as draw:
-        welcomeSize = draw.textsize("Welcome to", fontBold)
+        welcomeSize = text_size(draw, "Welcome to", fontBold)
 
     with canvas(device) as draw:
-        stationSize = draw.textsize(departureStation, fontBold)
+        stationSize = text_size(draw, departureStation, fontBold)
 
     device.clear()
 
@@ -202,15 +208,15 @@ def drawSignage(device, width, height, data):
     departures, firstDepartureDestinations, departureStation = data
 
     with canvas(device) as draw:
-        w, h = draw.textsize(callingAt, font)
+        w, h = text_size(draw, callingAt, font)
 
     callingWidth = w
     width = virtualViewport.width
 
     # First measure the text size
     with canvas(device) as draw:
-        w, h = draw.textsize(status, font)
-        pw, ph = draw.textsize("Plat 88", font)
+        w, h = text_size(draw, status, font)
+        pw, ph = text_size(draw, "Plat 88", font)
 
     rowOneA = snapshot(
         width - w - pw, 10, renderDestination(departures[0], fontBold), interval=10)
