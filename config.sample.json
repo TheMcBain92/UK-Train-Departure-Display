@@ -1,6 +1,7 @@
 {
   "journey": {
     "departureStation": "",
+	"outOfHoursName": "",
     "destinationStation": null,
     "stationAbbr": {
       "International": "Intl."
