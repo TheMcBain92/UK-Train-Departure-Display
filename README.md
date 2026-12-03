@@ -78,6 +78,7 @@ Copy `config.sample.json` to `config.json` and complete.
 {
     "journey": {
       "departureStation": "",
+	  "outOfHoursName": "",
       "destinationStation": null,
       "stationAbbr": {
         "International": "Intl."
@@ -102,7 +103,9 @@ Copy `config.sample.json` to `config.json` and complete.
 
 ### Journey Settings
 
-`departureStation` - the [short code](https://www.nationalrail.co.uk/stations_destinations/48541.aspx) for the starting station 
+`departureStation` - the [short code](https://www.nationalrail.co.uk/stations_destinations/48541.aspx) for the starting station
+
+`outOfHoursName` - Sets the what to display on the screen when 'Out of Hours'. See operating Hours.
 
 `destinationStation` - the optional [short code](https://www.nationalrail.co.uk/stations_destinations/48541.aspx) for the destination station 
 
