@@ -322,4 +322,4 @@ except KeyboardInterrupt:
 except ValueError as err:
     print(f"Error: {err}")
 except KeyError as err:
-    print(f"Error: Please ensure the {err} environment variable is set")
+    print(f"Error: Missing required configuration key: {err}")
